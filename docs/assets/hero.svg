@@ -20,6 +20,7 @@
     <style>
       .ar { font-family: 'Amiri', 'Geeza Pro', 'Noto Naskh Arabic', 'Scheherazade New', 'Traditional Arabic', serif; font-size: 30px; fill: #fff; }
       .tr { font-family: -apple-system, 'SF Pro Text', 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 15px; font-style: italic; font-weight: 500; fill: #fff; fill-opacity: 0.9; }
+      .bn { font-family: 'Noto Sans Bengali', 'Hind Siliguri', 'Nirmala UI', 'Bangla MN', 'Kohinoor Bangla', -apple-system, sans-serif; font-size: 15px; font-weight: 500; fill: #fff; fill-opacity: 0.9; }
       .mn { font-family: -apple-system, 'SF Pro Text', 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 13.5px; fill: #fff; fill-opacity: 0.72; }
       .bar { fill: #fff; fill-opacity: 0.32; }
       .clock { font-family: -apple-system, 'SF Pro Text', 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 600; fill: #fff; fill-opacity: 0.85; }
@@ -56,7 +57,7 @@
         <animate attributeName="height" dur="18s" repeatCount="indefinite" calcMode="spline"
           keyTimes="0;0.0333;0.2778;0.3056;0.3333;0.3667;0.6111;0.6389;0.6667;0.7;0.9444;0.9722;1"
           keySplines="0.2 0.8 0.2 1;0 0 1 1;0.5 0 0.8 0.2;0 0 1 1;0.2 0.8 0.2 1;0 0 1 1;0.5 0 0.8 0.2;0 0 1 1;0.2 0.8 0.2 1;0 0 1 1;0.5 0 0.8 0.2;0 0 1 1"
-          values="72;220;220;72;72;220;220;72;72;220;220;72;72"/>
+          values="72;248;248;72;72;248;248;72;72;248;248;72;72"/>
         <animate attributeName="rx" dur="18s" repeatCount="indefinite"
           keyTimes="0;0.0333;0.2778;0.3056;0.3333;0.3667;0.6111;0.6389;0.6667;0.7;0.9444;0.9722;1"
           values="12;36;36;12;12;36;36;12;12;36;36;12;12"/>
@@ -68,8 +69,9 @@
       <animate attributeName="opacity" dur="18s" repeatCount="indefinite"
         keyTimes="0;0.025;0.0444;0.2667;0.2806;1" values="0;0;1;1;0;0"/>
       <text x="480" y="84" class="ar" direction="rtl">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</text>
-      <text x="480" y="120" class="tr">Subhan Allahi wa bihamdihi</text>
-      <text x="480" y="148" class="mn">Glory be to Allah and praise be to Him.</text>
+      <text x="480" y="118" class="tr">Subhan Allahi wa bihamdihi</text>
+      <text x="480" y="144" class="bn">সুবহানাল্লাহি ওয়া বিহামদিহি</text>
+      <text x="480" y="172" class="mn">Glory be to Allah and praise be to Him.</text>
     </g>
 
     <!-- Dua -->
@@ -77,8 +79,9 @@
       <animate attributeName="opacity" dur="18s" repeatCount="indefinite"
         keyTimes="0;0.3583;0.3778;0.6;0.6139;1" values="0;0;1;1;0;0"/>
       <text x="480" y="84" class="ar" direction="rtl">اللَّهُمَّ أَعِنِّي عَلَىٰ ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ</text>
-      <text x="480" y="120" class="tr">Allahumma a'inni 'ala dhikrika wa shukrika wa husni 'ibadatik</text>
-      <text x="480" y="148" class="mn">O Allah, help me to remember You, to thank You, and to worship You well.</text>
+      <text x="480" y="118" class="tr">Allahumma a'inni 'ala dhikrika wa shukrika wa husni 'ibadatik</text>
+      <text x="480" y="144" class="bn">আল্লাহুম্মা আইন্নি আলা জিকরিকা ওয়া শুকরিকা ওয়া হুসনি ইবাদাতিক</text>
+      <text x="480" y="172" class="mn">O Allah, help me to remember You, to thank You, and to worship You well.</text>
     </g>
 
     <!-- Durood -->
@@ -86,8 +89,9 @@
       <animate attributeName="opacity" dur="18s" repeatCount="indefinite"
         keyTimes="0;0.6917;0.7111;0.9333;0.9472;1" values="0;0;1;1;0;0"/>
       <text x="480" y="84" class="ar" direction="rtl">صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ</text>
-      <text x="480" y="120" class="tr">Sallallahu 'alayhi wa sallam</text>
-      <text x="480" y="148" class="mn">May Allah send blessings and peace upon him (the Prophet Muhammad).</text>
+      <text x="480" y="118" class="tr">Sallallahu 'alayhi wa sallam</text>
+      <text x="480" y="144" class="bn">সাল্লাল্লাহু আলাইহি ওয়া সাল্লাম</text>
+      <text x="480" y="172" class="mn">May Allah send blessings and peace upon him (the Prophet Muhammad).</text>
     </g>
   </g>
 </svg>
