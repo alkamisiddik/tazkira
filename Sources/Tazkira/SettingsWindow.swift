@@ -144,6 +144,7 @@ private struct RemembranceRow: View {
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: .infinity, alignment: .trailing)
             Text(remembrance.transliteration).italic()
+            Text(remembrance.banglaTransliteration)
             Text(remembrance.meaning)
             Text("\(remembrance.kind.rawValue) · \(remembrance.source)")
                 .font(.caption)

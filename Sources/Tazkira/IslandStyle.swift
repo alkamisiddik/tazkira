@@ -32,6 +32,8 @@ struct IslandStyle: PillStyle {
                     .environment(\.layoutDirection, .rightToLeft)
                 Text(remembrance.transliteration).font(.system(size: 14, weight: .medium)).italic()
                     .foregroundStyle(.white.opacity(0.9))
+                Text(remembrance.banglaTransliteration).font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.9))
                 Text(remembrance.meaning).font(.system(size: 13)).lineSpacing(3)
                     .foregroundStyle(.white.opacity(0.72))
             }
