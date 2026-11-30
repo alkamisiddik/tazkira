@@ -1,10 +1,10 @@
 import SwiftUI
 import TazkiraCore
 
-/// A thin strip either side of the notch: the letters on the left, the Arabic on the right.
+/// A thin strip either side of the notch: how it sounds on the left, the Arabic on the right.
 struct WingsStyle: PillStyle {
     let name = "Wings"
-    var lines = TransliterationChoice.both
+    var language = Language.english
     private let noNotchGap: CGFloat = 24
 
     func largestSize(for remembrance: Remembrance, on screen: ScreenInfo) -> CGSize {
@@ -42,8 +42,7 @@ struct WingsStyle: PillStyle {
                 HStack(spacing: 0) {
                     HStack(spacing: 8) {
                         Image(systemName: "moon.fill").font(.system(size: 11))
-                        // One row only, so it carries the English line unless Bangla is the only one on.
-                        Text(lines.showsEnglish ? remembrance.transliteration : remembrance.banglaTransliteration)
+                        Text(remembrance.sound(in: language))
                             .font(.system(size: 12)).lineLimit(1)
                     }
                     .foregroundStyle(.white.opacity(0.8))
@@ -61,15 +60,9 @@ struct WingsStyle: PillStyle {
                 VStack(spacing: 6) {
                     Text(remembrance.arabic).font(ArabicFont.font(size: 26)).lineSpacing(8)
                         .environment(\.layoutDirection, .rightToLeft)
-                    if lines.showsEnglish {
-                        Text(remembrance.transliteration).font(.system(size: 14, weight: .medium)).italic()
-                            .foregroundStyle(.white.opacity(0.9))
-                    }
-                    if lines.showsBangla {
-                        Text(remembrance.banglaTransliteration).font(.system(size: 14, weight: .medium))
-                            .foregroundStyle(.white.opacity(0.9))
-                    }
-                    Text(remembrance.meaning).font(.system(size: 13)).lineSpacing(3)
+                    Text(remembrance.sound(in: language)).font(.system(size: 14, weight: .medium)).soundStyle(language)
+                        .foregroundStyle(.white.opacity(0.9))
+                    Text(remembrance.meaning(in: language)).font(.system(size: 13)).lineSpacing(3)
                         .foregroundStyle(.white.opacity(0.72))
                     Text(remembrance.kindAndSource).font(.system(size: 11))
                         .foregroundStyle(.white.opacity(0.42))

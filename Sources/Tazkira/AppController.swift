@@ -5,7 +5,7 @@ import TazkiraCore
 final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let scheduler = Scheduler(list: BuiltInList.all, state: StateStore.load())
     private lazy var pill = PillPresenter(choice: scheduler.state.pillStyle,
-                                          showing: scheduler.state.transliteration)
+                                          in: scheduler.state.language)
     private var statusItem: NSStatusItem?
     private var ticker: Timer?
     private var systemEvents: SystemEvents?
@@ -18,8 +18,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             pill.setStyle(choice)
             pill.show(BuiltInList.preview)
         },
-        onPickTransliteration: { [unowned self] choice in
-            pill.setTransliteration(choice)
+        onPickLanguage: { [unowned self] language in
+            pill.setLanguage(language)
             pill.show(BuiltInList.preview)
         })
 

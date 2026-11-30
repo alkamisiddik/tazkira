@@ -15,12 +15,12 @@ final class PillPresenter {
     private let margin: CGFloat = 40
 
     private var choice: PillStyleChoice
-    private var lines: TransliterationChoice
+    private var language: Language
 
-    init(choice: PillStyleChoice = .island, showing lines: TransliterationChoice = .both) {
+    init(choice: PillStyleChoice = .island, in language: Language = .english) {
         self.choice = choice
-        self.lines = lines
-        let style = choice.style(showing: lines)
+        self.language = language
+        let style = choice.style(in: language)
         self.style = style
         model = PillModel(style: style)
         panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
@@ -44,14 +44,14 @@ final class PillPresenter {
         restyle()
     }
 
-    /// Which Transliterations the next Pill shows; the open one closes so it can't show a mix.
-    func setTransliteration(_ lines: TransliterationChoice) {
-        self.lines = lines
+    /// The open Pill closes so it never shows a mix of two languages.
+    func setLanguage(_ language: Language) {
+        self.language = language
         restyle()
     }
 
     private func restyle() {
-        let newStyle = choice.style(showing: lines)
+        let newStyle = choice.style(in: language)
         hideTask?.cancel()
         panel.orderOut(nil)
         clock.hide(at: .now)

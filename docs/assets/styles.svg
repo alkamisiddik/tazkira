@@ -6,7 +6,7 @@
       <stop offset="1" stop-color="#123a44"/>
     </linearGradient>
     <clipPath id="panel"><rect width="460" height="250" rx="14"/></clipPath>
-    <clipPath id="card"><rect x="70" y="32" width="320" height="162" rx="18"/></clipPath>
+    <clipPath id="card"><rect x="70" y="32" width="320" height="148" rx="18"/></clipPath>
     <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
       <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity="0.45"/>
     </filter>
@@ -29,7 +29,6 @@
       .ar { font-family: 'Amiri', 'Geeza Pro', 'Noto Naskh Arabic', 'Scheherazade New', 'Traditional Arabic', serif; fill: #fff; }
       .ui { font-family: -apple-system, 'SF Pro Text', 'Segoe UI', Helvetica, Arial, sans-serif; fill: #fff; }
       .tr { font-size: 10.5px; font-style: italic; font-weight: 500; fill-opacity: 0.9; }
-      .bn { font-family: 'Noto Sans Bengali', 'Hind Siliguri', 'Nirmala UI', 'Bangla MN', 'Kohinoor Bangla', -apple-system, sans-serif; font-size: 10.5px; font-weight: 500; fill: #fff; fill-opacity: 0.9; }
       .mn { font-size: 10px; fill-opacity: 0.72; }
       .name { font-size: 15px; font-weight: 700; }
       .cap { font-size: 12px; fill-opacity: 0.7; }
@@ -39,13 +38,12 @@
   <!-- Island -->
   <g clip-path="url(#panel)">
     <use xlink:href="#screen" href="#screen"/>
-    <rect x="60" y="-30" width="340" height="182" rx="26" fill="#000" filter="url(#shadow)"/>
+    <rect x="60" y="-30" width="340" height="164" rx="26" fill="#000" filter="url(#shadow)"/>
     <g text-anchor="middle">
       <text x="230" y="58" class="ar" font-size="18" direction="rtl">اللَّهُمَّ أَعِنِّي عَلَىٰ ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ</text>
       <text x="230" y="82" class="ui tr">Allahumma a'inni 'ala dhikrika wa shukrika wa husni 'ibadatik</text>
-      <text x="230" y="100" class="bn">আল্লাহুম্মা আইন্নি আলা জিকরিকা ওয়া শুকরিকা ওয়া হুসনি ইবাদাতিক</text>
-      <text x="230" y="119" class="ui mn">O Allah, help me to remember You,</text>
-      <text x="230" y="133" class="ui mn">to thank You, and to worship You well.</text>
+      <text x="230" y="101" class="ui mn">O Allah, help me to remember You,</text>
+      <text x="230" y="115" class="ui mn">to thank You, and to worship You well.</text>
     </g>
     <text x="22" y="216" class="ui name">Island</text>
     <text x="22" y="235" class="ui cap">Grows out of the notch into a card.</text>
@@ -79,22 +77,21 @@
   <g transform="translate(480 270)">
     <g clip-path="url(#panel)">
       <use xlink:href="#screen" href="#screen"/>
-      <rect x="70" y="32" width="320" height="162" rx="18" fill="#000" filter="url(#shadow)"/>
+      <rect x="70" y="32" width="320" height="148" rx="18" fill="#000" filter="url(#shadow)"/>
       <use xlink:href="#crescent" href="#crescent" x="90" y="51" opacity="0.55"/>
       <text x="100" y="55" class="ui" font-size="9.5" font-weight="600" fill-opacity="0.55">Tazkira</text>
       <rect x="326" y="44" width="50" height="15" rx="7.5" fill="#fff" fill-opacity="0.12"/>
       <text x="351" y="55" class="ui" font-size="8.5" font-weight="500" fill-opacity="0.85" text-anchor="middle">durood</text>
       <g text-anchor="middle">
         <text x="230" y="86" class="ar" font-size="18" direction="rtl">صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ</text>
-        <text x="230" y="105" class="ui tr">Sallallahu 'alayhi wa sallam</text>
-        <text x="230" y="121" class="bn">সাল্লাল্লাহু আলাইহি ওয়া সাল্লাম</text>
-        <text x="230" y="138" class="ui mn">May Allah send blessings and peace upon him</text>
-        <text x="230" y="151" class="ui mn">(the Prophet Muhammad).</text>
-        <text x="230" y="171" class="ui" font-size="8.5" fill-opacity="0.42">Quran 33:56, Sahih Muslim 408</text>
+        <text x="230" y="107" class="ui tr">Sallallahu 'alayhi wa sallam</text>
+        <text x="230" y="124" class="ui mn">May Allah send blessings and peace upon him</text>
+        <text x="230" y="137" class="ui mn">(the Prophet Muhammad).</text>
+        <text x="230" y="157" class="ui" font-size="8.5" fill-opacity="0.42">Quran 33:56, Sahih Muslim 408</text>
       </g>
       <g clip-path="url(#card)">
-        <rect x="70" y="191" width="320" height="3" fill="#fff" fill-opacity="0.08"/>
-        <rect x="70" y="191" width="320" height="3" fill="#fff" fill-opacity="0.55">
+        <rect x="70" y="177" width="320" height="3" fill="#fff" fill-opacity="0.08"/>
+        <rect x="70" y="177" width="320" height="3" fill="#fff" fill-opacity="0.55">
           <animate attributeName="width" dur="8s" repeatCount="indefinite" values="320;0"/>
         </rect>
       </g>

@@ -10,9 +10,9 @@ final class SettingsWindow {
 
     init(scheduler: Scheduler, onChange: @escaping () -> Void,
          onPickStyle: @escaping (PillStyleChoice) -> Void,
-         onPickTransliteration: @escaping (TransliterationChoice) -> Void) {
+         onPickLanguage: @escaping (Language) -> Void) {
         model = SettingsModel(scheduler: scheduler, onChange: onChange,
-                              onPickStyle: onPickStyle, onPickTransliteration: onPickTransliteration)
+                              onPickStyle: onPickStyle, onPickLanguage: onPickLanguage)
     }
 
     func show() {
@@ -36,27 +36,27 @@ final class SettingsModel {
     private let scheduler: Scheduler
     private let onChange: () -> Void
     private let onPickStyle: (PillStyleChoice) -> Void
-    private let onPickTransliteration: (TransliterationChoice) -> Void
+    private let onPickLanguage: (Language) -> Void
     private(set) var switchedOff: Set<String> = []
     private(set) var pillStyle = PillStyleChoice.island
-    private(set) var transliteration = TransliterationChoice.both
+    private(set) var language = Language.english
     private(set) var opensAtLogin = false
     private(set) var loginNote: String?
     var refusal: String?
 
     init(scheduler: Scheduler, onChange: @escaping () -> Void,
          onPickStyle: @escaping (PillStyleChoice) -> Void,
-         onPickTransliteration: @escaping (TransliterationChoice) -> Void) {
+         onPickLanguage: @escaping (Language) -> Void) {
         self.scheduler = scheduler
         self.onChange = onChange
         self.onPickStyle = onPickStyle
-        self.onPickTransliteration = onPickTransliteration
+        self.onPickLanguage = onPickLanguage
     }
 
     func refresh() {
         switchedOff = scheduler.state.switchedOff
         pillStyle = scheduler.state.pillStyle
-        transliteration = scheduler.state.transliteration
+        language = scheduler.state.language
         refusal = nil
         readLoginItem()
     }
@@ -93,15 +93,15 @@ final class SettingsModel {
     }
 
     // Saved before the switch, like the Pill Style, so a quit right after keeps the choice.
-    var transliterationBinding: Binding<TransliterationChoice> {
+    var languageBinding: Binding<Language> {
         Binding(
-            get: { self.transliteration },
+            get: { self.language },
             set: { choice in
-                guard choice != self.transliteration else { return }
-                self.scheduler.setTransliteration(choice)
-                self.transliteration = choice
+                guard choice != self.language else { return }
+                self.scheduler.setLanguage(choice)
+                self.language = choice
                 self.onChange()
-                self.onPickTransliteration(choice)
+                self.onPickLanguage(choice)
             })
     }
 
@@ -142,19 +142,19 @@ private struct SettingsView: View {
                 .pickerStyle(.inline)
                 .labelsHidden()
             }
-            Section("Transliteration") {
-                Picker("Transliteration", selection: model.transliterationBinding) {
-                    ForEach(TransliterationChoice.allCases, id: \.self) { Text($0.name).tag($0) }
+            Section("Language") {
+                Picker("Language", selection: model.languageBinding) {
+                    ForEach(Language.allCases, id: \.self) { Text($0.name).tag($0) }
                 }
                 .pickerStyle(.inline)
                 .labelsHidden()
-                Text("Which letters the Pill shows under the Arabic.")
+                Text("How the Arabic sounds, and what it means.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Remembrances") {
                 ForEach(BuiltInList.all) { remembrance in
                     Toggle(isOn: model.binding(for: remembrance.id)) {
-                        RemembranceRow(remembrance: remembrance, lines: model.transliteration)
+                        RemembranceRow(remembrance: remembrance, language: model.language)
                     }
                 }
             }
@@ -165,7 +165,7 @@ private struct SettingsView: View {
 
 private struct RemembranceRow: View {
     let remembrance: Remembrance
-    let lines: TransliterationChoice
+    let language: Language
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -173,9 +173,8 @@ private struct RemembranceRow: View {
                 .font(ArabicFont.font(size: 20))
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: .infinity, alignment: .trailing)
-            if lines.showsEnglish { Text(remembrance.transliteration).italic() }
-            if lines.showsBangla { Text(remembrance.banglaTransliteration) }
-            Text(remembrance.meaning)
+            Text(remembrance.sound(in: language)).soundStyle(language)
+            Text(remembrance.meaning(in: language))
             Text("\(remembrance.kind.rawValue) · \(remembrance.source)")
                 .font(.caption)
                 .foregroundStyle(.secondary)

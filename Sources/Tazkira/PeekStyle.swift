@@ -4,7 +4,7 @@ import TazkiraCore
 /// Only the Arabic on one line; hovering opens the rest.
 struct PeekStyle: PillStyle {
     let name = "Peek"
-    var lines = TransliterationChoice.both
+    var language = Language.english
     private let hoveredWidth: CGFloat = 470
     private let lineHeight: CGFloat = 48
 
@@ -44,15 +44,9 @@ struct PeekStyle: PillStyle {
                     .environment(\.layoutDirection, .rightToLeft)
                     .frame(height: showsAll ? nil : lineHeight)
                 if showsAll {
-                    if lines.showsEnglish {
-                        Text(remembrance.transliteration).font(.system(size: 14, weight: .medium)).italic()
-                            .foregroundStyle(.white.opacity(0.9))
-                    }
-                    if lines.showsBangla {
-                        Text(remembrance.banglaTransliteration).font(.system(size: 14, weight: .medium))
-                            .foregroundStyle(.white.opacity(0.9))
-                    }
-                    Text(remembrance.meaning).font(.system(size: 13)).lineSpacing(3)
+                    Text(remembrance.sound(in: language)).font(.system(size: 14, weight: .medium)).soundStyle(language)
+                        .foregroundStyle(.white.opacity(0.9))
+                    Text(remembrance.meaning(in: language)).font(.system(size: 13)).lineSpacing(3)
                         .foregroundStyle(.white.opacity(0.72))
                 }
             }

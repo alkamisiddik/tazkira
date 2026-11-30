@@ -93,24 +93,28 @@ extension Remembrance {
     var kindAndSource: String { "\(kind.rawValue) · \(source)" }
 }
 
-extension TransliterationChoice {
-    /// What Settings calls this choice.
+extension Language {
+    /// What Settings calls this language.
     var name: String {
         switch self {
-        case .english: "English letters"
-        case .bangla: "Bangla letters"
-        case .both: "Both"
+        case .english: "English"
+        case .bangla: "বাংলা"
         }
     }
 }
 
+extension Text {
+    // Bangla has no true italic, and a fake slant looks broken.
+    func soundStyle(_ language: Language) -> Text { italic(language == .english) }
+}
+
 extension PillStyleChoice {
-    @MainActor func style(showing lines: TransliterationChoice = .both) -> PillStyle {
+    @MainActor func style(in language: Language = .english) -> PillStyle {
         switch self {
-        case .island: IslandStyle(lines: lines)
-        case .wings: WingsStyle(lines: lines)
-        case .dropCard: DropCardStyle(lines: lines)
-        case .peek: PeekStyle(lines: lines)
+        case .island: IslandStyle(language: language)
+        case .wings: WingsStyle(language: language)
+        case .dropCard: DropCardStyle(language: language)
+        case .peek: PeekStyle(language: language)
         }
     }
 }
