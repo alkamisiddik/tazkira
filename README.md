@@ -12,7 +12,7 @@ macOS 14+ · Free and open source · No tracking
 
 <br>
 
-Every few minutes a small black Pill grows from the top of your screen and shows one short zikr, dua or durood: the Arabic, the same words in English letters, and a short meaning. It stays for 8 seconds, waits while your mouse is over it, and closes when you click it.
+Every few minutes a small black Pill grows from the top of your screen and shows one short zikr, dua or durood: the Arabic, the same words in English letters, the same again in Bangla letters, and a short meaning. It stays for 8 seconds, waits while your mouse is over it, and closes when you click it.
 
 **Tazkira** lives in your menu bar, under a small moon.
 
@@ -79,7 +79,7 @@ If you'd rather build from the code, it takes about a minute.
 
 Every Remembrance and its source lives in [`Sources/TazkiraCore/BuiltInList.swift`](Sources/TazkiraCore/BuiltInList.swift). The references point to Sahih al-Bukhari, Sahih Muslim, Sunan Abi Dawud, Jami at-Tirmidhi and the Quran.
 
-If you spot a mistake in the Arabic, the English letters, the meaning or a reference, please [open an issue](https://github.com/awalhossainofficial/tazkira/issues). Getting these right matters more than anything else in the app.
+If you spot a mistake in the Arabic, the English or Bangla letters, the meaning or a reference, please [open an issue](https://github.com/awalhossainofficial/tazkira/issues). Getting these right matters more than anything else in the app.
 
 ## Working on it
 
