@@ -1,6 +1,8 @@
 <div align="center">
 
-<img src="docs/assets/hero.svg" alt="A black Pill grows from the top of a Mac screen and shows a zikr, a dua and a durood in turn" width="100%">
+<a href="https://awalhossainofficial.github.io/tazkira/"><img src="docs/assets/hero-poster.jpg" alt="The Tazkira Pill hangs from the notch of a MacBook and shows Subhan Allahi wa bihamdihi" width="100%"></a>
+
+<sub>▶ <a href="https://awalhossainofficial.github.io/tazkira/">Watch it open on a MacBook, and try it in your browser</a></sub>
 
 # tazkira
 
@@ -12,7 +14,7 @@ macOS 14+ · Free and open source · No tracking
 
 <br>
 
-Every few minutes a small black Pill grows from the top of your screen and shows one short zikr, dua or durood: the Arabic, the same words in English letters, and a short meaning. It stays for 8 seconds, waits while your mouse is over it, and closes when you click it.
+Every few minutes a small black Pill grows from the top of your screen and shows one short zikr, dua or durood: the Arabic, the same words in English letters, and a short meaning. It stays for 8 seconds and waits while your mouse is over it. Tap it once you've said it, and it counts towards today before closing.
 
 **Tazkira** lives in your menu bar, under a small moon.
 
@@ -21,17 +23,23 @@ Every few minutes a small black Pill grows from the top of your screen and shows
 - **Reminders on your schedule.** Every 5, 10, 15 or 30 minutes, or any number of minutes from 1 to 180.
 - **Only while you're at the Mac.** The countdown stops while the Mac sleeps or the screen is locked, so you never come back to a pile of missed reminders.
 - **Fifteen authentic Remembrances.** Nine zikr, five duas and one durood, each with its hadith or Quran reference. They come in a shuffled round, so none repeats until you've seen them all.
+- **Grows out of the notch.** On a MacBook with a notch, the Pill grows from it like part of the screen. On other Macs it grows down from the top edge.
+- **Said today.** Tap the Pill when you've said the words, and it shows how many you've said today. There is no streak to lose.
 - **Choose what you see.** Switch any Remembrance on or off in Settings.
 - **Pause when you need quiet.** Pause for an hour or until 6 am tomorrow, or show one now from the menu.
 - **Opens at login** and remembers your settings.
 
 No accounts, no network access. Everything stays on your Mac.
 
-## Four styles
+## Three sizes
 
-Works on Macs with or without a notch. Pick one in Settings.
+Pick one in Settings.
 
-<img src="docs/assets/styles.svg" alt="The four Pill Styles: Island, Wings, Peek and Drop Card" width="100%">
+- **Quiet:** a small moon on one side of the notch, and the kind (zikr, dua or durood) on the other.
+- **One line:** the Arabic and, when there's room, the English letters on one line.
+- **Full:** the Arabic, the English letters, the meaning and the reference.
+
+Quiet and One line open into the full Remembrance when you point at them.
 
 ## Install
 
@@ -95,4 +103,4 @@ Issues and pull requests are welcome. For anything bigger than a small fix, plea
 
 ## License
 
-The code is under the [MIT License](LICENSE). The Arabic is set in [Amiri](https://github.com/aliftype/amiri), bundled under the SIL Open Font License ([`Resources/Fonts/Amiri-OFL.txt`](Resources/Fonts/Amiri-OFL.txt)).
+Copyright (C) 2026 Awal Hossain. The code is under the [GNU General Public License v3](LICENSE). Versions up to 1.1 were released under the MIT License. The Arabic is set in [Amiri](https://github.com/aliftype/amiri), bundled under the SIL Open Font License ([`Resources/Fonts/Amiri-OFL.txt`](Resources/Fonts/Amiri-OFL.txt)).

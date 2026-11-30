@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tazkira · a quiet reminder to remember Allah on your Mac</title>
+  <meta name="description" content="A free, open-source Mac app. Every few minutes a small black Pill grows from the top of your screen with one zikr, dua or durood. Try the three sizes here.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0e1d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6.2 1.2a6.8 6.8 0 1 0 8.6 8.6A5.6 5.6 0 0 1 6.2 1.2z' fill='%23e9d9a6'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/Amiri-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="moon" viewBox="0 0 16 16"><path d="M6.2 1.2a6.8 6.8 0 1 0 8.6 8.6A5.6 5.6 0 0 1 6.2 1.2z" fill="currentColor"/></symbol>
+  </svg>
+
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="Tazkira home">
+      <svg class="brand-moon" aria-hidden="true"><use href="#moon"/></svg>
+      <span>Tazkira</span>
+    </a>
+    <nav>
+      <a href="#try">Try it</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/awalhossainofficial/tazkira">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow">For Mac · Free and open source · No tracking</p>
+      <h1>A quiet reminder to remember Allah, right at the top of your Mac.</h1>
+      <p class="lede">Every few minutes a small black Pill grows from the top of your screen and shows one short zikr, dua or durood. It stays for 8 seconds and waits while your mouse is over it. Tap it once you've said it.</p>
+      <div class="cta">
+        <a class="button primary" href="#install">Install for Mac</a>
+        <a class="button" href="#try">Try it below</a>
+      </div>
+      <video class="hero-film" autoplay muted loop playsinline preload="metadata" poster="assets/hero-poster.jpg"
+        aria-label="A MacBook opens and the Tazkira Pill grows out of the notch">
+        <source src="assets/hero.mp4" type="video/mp4">
+      </video>
+    </section>
+
+    <section id="try" class="demo" aria-label="Live demo">
+      <div class="device">
+        <div class="bezel">
+          <div class="viewport" id="viewport">
+            <div class="stage" id="stage">
+              <div class="wall"></div>
+              <div class="menubar">
+                <span class="mb-dot"></span>
+                <span class="mb-blob" style="width:44px"></span>
+                <span class="mb-blob" style="width:28px"></span>
+                <span class="mb-blob" style="width:28px"></span>
+                <span class="mb-blob" style="width:34px"></span>
+                <span class="mb-spacer"></span>
+                <svg class="mb-moon" aria-hidden="true"><use href="#moon"/></svg>
+                <span class="mb-blob" style="width:22px"></span>
+                <span class="mb-blob" style="width:22px"></span>
+                <span class="mb-clock">9:41</span>
+              </div>
+              <div class="notch" id="notch"></div>
+              <div class="dock" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reader" id="reader" aria-live="polite"></div>
+
+      <div class="controls">
+        <div class="styles" role="tablist" aria-label="Pill size" id="styleTabs">
+          <button role="tab" data-style="quiet" aria-selected="false">Quiet</button>
+          <button role="tab" data-style="oneLine" aria-selected="false">One line</button>
+          <button role="tab" data-style="full" aria-selected="true">Full</button>
+        </div>
+        <p class="style-caption" id="styleCaption"></p>
+        <div class="row">
+          <div class="toggle" role="group" aria-label="Screen">
+            <button data-notch="true" aria-pressed="true">With notch</button>
+            <button data-notch="false" aria-pressed="false">No notch</button>
+          </div>
+          <button class="button small" id="another">Show another</button>
+        </div>
+        <p class="hint" id="hint">Point at the Pill to open it and keep it there. Tap it once you've said it.</p>
+      </div>
+
+    </section>
+
+    <section class="features" aria-label="What it does">
+      <div class="feature">
+        <h3>On your schedule</h3>
+        <p>Every 5, 10, 15 or 30 minutes, or any number of minutes from 1 to 180.</p>
+      </div>
+      <div class="feature">
+        <h3>Only while you're there</h3>
+        <p>The countdown stops while the Mac sleeps or is locked, so nothing piles up.</p>
+      </div>
+      <div class="feature">
+        <h3>Fifteen authentic Remembrances</h3>
+        <p>Nine zikr, five duas and one durood, each with its hadith or Quran reference.</p>
+      </div>
+      <div class="feature">
+        <h3>Private by design</h3>
+        <p>No accounts and no network access. Everything stays on your Mac.</p>
+      </div>
+    </section>
+
+    <section id="install" class="install">
+      <h2>Install</h2>
+      <p>Needs macOS 14 (Sonoma) or later, on an Apple-chip or Intel Mac. Open <strong>Terminal</strong> and paste this line. It puts Tazkira in your Applications folder and opens it.</p>
+      <div class="command">
+        <code id="installCmd">curl -fsSL https://github.com/awalhossainofficial/tazkira/releases/latest/download/Tazkira.zip -o /tmp/Tazkira.zip &amp;&amp; ditto -x -k /tmp/Tazkira.zip /Applications &amp;&amp; open /Applications/Tazkira.app</code>
+        <button class="button small" id="copy">Copy</button>
+      </div>
+      <p class="muted">A small moon appears in the menu bar. To update later, quit Tazkira from its menu and run the same line again. Prefer to download it yourself? See the <a href="https://github.com/awalhossainofficial/tazkira#install">install guide</a>.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Made with care. The code is under the <a href="https://github.com/awalhossainofficial/tazkira/blob/main/LICENSE">GNU GPL v3</a>. The Arabic is set in <a href="https://github.com/aliftype/amiri">Amiri</a>, under the <a href="assets/fonts/Amiri-OFL.txt">SIL Open Font License</a>.</p>
+    <p>Spotted a mistake in a Remembrance? Please <a href="https://github.com/awalhossainofficial/tazkira/issues">open an issue</a>.</p>
+  </footer>
+
+  <script>
+    // With Reduce Motion on, show the still poster and let people press play themselves.
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const film = document.querySelector('.hero-film');
+      film.pause(); film.controls = true;
+    }
+  </script>
+  <script src="remembrances.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

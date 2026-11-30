@@ -6,14 +6,16 @@ public struct SchedulerState: Codable, Equatable, Sendable {
     public var switchedOff: Set<String>
     public var hasLaunchedBefore: Bool
     public var pillStyle: PillStyleChoice
+    public var said: SaidCount
 
     public init(intervalMinutes: Int = 15, pauseEnd: Date? = nil, switchedOff: Set<String> = [],
-                hasLaunchedBefore: Bool = false, pillStyle: PillStyleChoice = .island) {
+                hasLaunchedBefore: Bool = false, pillStyle: PillStyleChoice = .full, said: SaidCount = SaidCount()) {
         self.intervalMinutes = intervalMinutes
         self.pauseEnd = pauseEnd
         self.switchedOff = switchedOff
         self.hasLaunchedBefore = hasLaunchedBefore
         self.pillStyle = pillStyle
+        self.said = said
     }
 
     // Settings saved before a field existed must still load.
@@ -26,13 +28,24 @@ public struct SchedulerState: Codable, Equatable, Sendable {
         hasLaunchedBefore = try container.decodeIfPresent(Bool.self, forKey: .hasLaunchedBefore) ?? true
         // A style this version doesn't know must not throw away the rest of the settings.
         pillStyle = (try? container.decodeIfPresent(String.self, forKey: .pillStyle))
-            .flatMap { $0 }.flatMap(PillStyleChoice.init(rawValue:)) ?? .island
+            .flatMap { $0 }.flatMap(PillStyleChoice.init(saved:)) ?? .full
+        said = (try? container.decodeIfPresent(SaidCount.self, forKey: .said)) ?? SaidCount()
     }
 }
 
-/// Which Pill Style the user picked. Settings lists the cases in this order.
+/// Which Pill size the user picked. Settings lists the cases in this order.
 public enum PillStyleChoice: String, Codable, CaseIterable, Sendable {
-    case island, wings, dropCard, peek
+    case quiet, oneLine, full
+
+    /// Also reads the four styles from before v1.2, so nobody loses their pick.
+    init?(saved: String) {
+        switch saved {
+        case "island", "dropCard": self = .full
+        case "wings": self = .oneLine
+        case "peek": self = .quiet
+        default: self.init(rawValue: saved)
+        }
+    }
 }
 
 public struct IntervalError: Error, Equatable {
