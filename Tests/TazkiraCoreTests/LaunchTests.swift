@@ -26,16 +26,27 @@ import Testing
         #expect(launch(with: old).1 == nil)
     }
 
-    @Test func aMissingOrUnknownPillStyleLoadsAsIslandAndKeepsTheRest() throws {
+    @Test func aMissingOrUnknownPillStyleLoadsAsFullAndKeepsTheRest() throws {
         let decode = { (json: String) in try JSONDecoder().decode(SchedulerState.self, from: Data(json.utf8)) }
-        #expect(try decode(#"{"intervalMinutes":30}"#).pillStyle == .island)
+        #expect(try decode(#"{"intervalMinutes":30}"#).pillStyle == .full)
 
         let unknown = try decode(#"{"intervalMinutes":10,"switchedOff":["astaghfirullah"],"pillStyle":"lava"}"#)
-        #expect(unknown.pillStyle == .island)
+        #expect(unknown.pillStyle == .full)
         #expect(unknown.intervalMinutes == 10)
         #expect(unknown.switchedOff == ["astaghfirullah"])
 
-        let saved = try JSONEncoder().encode(SchedulerState(pillStyle: .peek))
-        #expect(try JSONDecoder().decode(SchedulerState.self, from: saved).pillStyle == .peek)
+        let saved = try JSONEncoder().encode(SchedulerState(pillStyle: .quiet))
+        #expect(try JSONDecoder().decode(SchedulerState.self, from: saved).pillStyle == .quiet)
+    }
+
+    @Test func theFourOldStylesLoadAsTheNearestSize() throws {
+        let decode = { (style: String) in
+            try JSONDecoder().decode(SchedulerState.self,
+                                     from: Data(#"{"intervalMinutes":15,"pillStyle":"\#(style)"}"#.utf8)).pillStyle
+        }
+        #expect(try decode("island") == .full)
+        #expect(try decode("dropCard") == .full)
+        #expect(try decode("wings") == .oneLine)
+        #expect(try decode("peek") == .quiet)
     }
 }
