@@ -4,20 +4,24 @@ import TazkiraCore
 
 @MainActor
 final class PillPresenter {
-    private var style: PillStyle
+    private var style: SizedStyle
     private let model: PillModel
     private let panel: NSPanel
     private var clock = PillClock()
     private var hideTask: Task<Void, Never>?
     private var screen: NSScreen?
+    private var screenObserver: NSObjectProtocol?
 
     /// Room around the Pill for its shadow.
     private let margin: CGFloat = 40
 
+    /// Called when the user taps the Pill to say they recited it. Returns today's new count.
+    var onSaid: () -> Int = { 0 }
+
     private var choice: PillStyleChoice
     private var language: Language
 
-    init(choice: PillStyleChoice = .island, in language: Language = .english) {
+    init(choice: PillStyleChoice = .full, in language: Language = .english) {
         self.choice = choice
         self.language = language
         let style = choice.style(in: language)
@@ -35,7 +39,22 @@ final class PillPresenter {
         host.sizingOptions = []
         panel.contentView = host
         model.onHover = { [weak self] inside in self?.hoverChanged(inside) }
-        model.onClick = { [weak self] in self?.hide() }
+        model.onClick = { [weak self] in self?.markSaid() }
+        model.onClose = { [weak self] in self?.hide() }
+        screenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
+        ) { [weak self] _ in MainActor.assumeIsolated { self?.screensChanged() } }
+    }
+
+    /// A display was plugged in, unplugged or rearranged: show the same Remembrance again where it now belongs.
+    private func screensChanged() {
+        guard clock.isShowing, let remembrance = model.remembrance else { return }
+        hideTask?.cancel()
+        panel.orderOut(nil)
+        clock.hide(at: .now)
+        model.phase = .closed
+        screen = nil
+        show(remembrance)
     }
 
     /// Closes any open Pill at once so the next one starts clean in the new style.
@@ -67,31 +86,28 @@ final class PillPresenter {
         guard let screen = (isShowing ? screen : nil) ?? mouseScreen ?? NSScreen.main else { return }
         let info = ScreenInfo(screen)
         let size = style.largestSize(for: remembrance, on: info)
-        let gap = style.topGap(on: info)
-        // A gap above the Pill leaves room for the top of its shadow.
-        let topRoom = min(gap, margin)
         var frame = NSRect(x: screen.frame.midX - size.width / 2 - margin,
-                           y: screen.frame.maxY - gap - size.height - margin,
-                           width: size.width + margin * 2, height: size.height + margin + topRoom)
+                           y: screen.frame.maxY - size.height - margin,
+                           width: size.width + margin * 2, height: size.height + margin)
 
         if isShowing {
             // Never shrink mid-animation, or the old Pill gets cut off.
             frame = frame.union(panel.frame)
             panel.setFrame(frame, display: true)
-            model.topRoom = topRoom
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.72)) {
+            withAnimation(Motion.hover) {
                 model.remembrance = remembrance
+                model.said = nil
             }
         } else {
             panel.setFrame(frame, display: false)
-            model.topRoom = topRoom
             model.screen = info
+            model.said = nil
             model.remembrance = remembrance
             model.phase = .closed
             panel.orderFrontRegardless()
             // Let the closed Pill render once so the growth animates.
             DispatchQueue.main.async { [model] in
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.72)) { model.phase = .open }
+                withAnimation(Motion.open) { model.phase = .open }
             }
         }
         self.screen = screen
@@ -103,26 +119,43 @@ final class PillPresenter {
         guard clock.isShowing else { return }
         clock.hide(at: .now)
         clockChanged()
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.9)) { model.phase = .closed }
+        withAnimation(Motion.close) { model.phase = .closed }
         Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(450))
+            try? await Task.sleep(for: Motion.seconds(0.55))
             guard let self, !self.clock.isShowing else { return }
             self.panel.orderOut(nil)
         }
     }
 
+    /// Counts it once, lets the moon pulse, then closes gently.
+    private func markSaid() {
+        guard clock.isShowing, model.said == nil else { return }
+        let count = onSaid()
+        withAnimation(Motion.hover) {
+            model.said = count
+            // Opens the card if it was folded, so the count can be seen.
+            model.phase = .hovered
+        }
+        hideTask?.cancel()
+        hideTask = Task { [weak self] in
+            try? await Task.sleep(for: Motion.seconds(1.4))
+            guard !Task.isCancelled else { return }
+            self?.hide()
+        }
+    }
+
     private func hoverChanged(_ inside: Bool) {
-        guard clock.isShowing else { return }
+        // Once said, the Pill is on its way out; moving the mouse shouldn't fold it back.
+        guard clock.isShowing, model.said == nil else { return }
         clock.hover(inside, at: .now)
         clockChanged()
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+        withAnimation(Motion.hover) {
             model.phase = inside ? .hovered : .open
         }
     }
 
-    /// Hands the Pill Clock to the style and sets one alarm for when it runs out.
+    /// Sets one alarm for when the Pill Clock runs out.
     private func clockChanged() {
-        model.clock = clock
         hideTask?.cancel()
         guard let hidesAt = clock.hidesAt else { return }
         hideTask = Task { [weak self] in
@@ -135,16 +168,17 @@ final class PillPresenter {
 
 @MainActor @Observable
 final class PillModel {
-    var style: PillStyle
+    var style: SizedStyle
     var remembrance: Remembrance?
     var screen: ScreenInfo?
     var phase = PillPhase.closed
-    var clock = PillClock()
-    var topRoom: CGFloat = 0
+    /// Today's count, once this Pill has been tapped.
+    var said: Int?
     var onHover: (Bool) -> Void = { _ in }
     var onClick: () -> Void = {}
+    var onClose: () -> Void = {}
 
-    init(style: PillStyle) { self.style = style }
+    init(style: SizedStyle) { self.style = style }
 }
 
 private struct PillView: View {
@@ -153,12 +187,12 @@ private struct PillView: View {
     var body: some View {
         Group {
             if let remembrance = model.remembrance, let screen = model.screen {
-                model.style.pill(for: remembrance, on: screen, phase: model.phase, clock: model.clock)
+                model.style.pill(for: remembrance, on: screen, phase: model.phase,
+                                 said: model.said, onClose: model.onClose)
                     .onHover { model.onHover($0) }
                     .onTapGesture { model.onClick() }
             }
         }
-        .padding(.top, model.topRoom)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }

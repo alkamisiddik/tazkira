@@ -7,6 +7,8 @@ struct PillShape: Equatable {
     var height: CGFloat
     var bottomRadius: CGFloat
     var opacity: Double = 1
+    /// How far the top corners flare out into the menu bar, like the real notch.
+    var topRadius: CGFloat = 0
 }
 
 struct ScreenInfo {
@@ -14,33 +16,18 @@ struct ScreenInfo {
     var notchWidth: CGFloat
     var notchHeight: CGFloat
     init(_ screen: NSScreen) {
-        let top = screen.safeAreaInsets.top
-        hasNotch = top > 0
-        notchHeight = top
-        let left = screen.auxiliaryTopLeftArea?.width ?? 0
-        let right = screen.auxiliaryTopRightArea?.width ?? 0
-        notchWidth = hasNotch ? screen.frame.width - left - right : 0
+        // For checking notched layouts by hand: open Tazkira.app --args -fakeNotch YES
+        let notch = Notch.measure(screenWidth: screen.frame.width, topInset: screen.safeAreaInsets.top,
+                                  leftArea: screen.auxiliaryTopLeftArea?.width,
+                                  rightArea: screen.auxiliaryTopRightArea?.width,
+                                  fake: UserDefaults.standard.bool(forKey: "fakeNotch"))
+        hasNotch = notch != nil
+        notchWidth = notch?.width ?? 0
+        notchHeight = notch?.height ?? 0
     }
 }
 
 enum PillPhase { case closed, open, hovered }
-
-/// One visual design of the Pill. The style draws the whole Pill; the Pill Clock owns timing.
-@MainActor
-protocol PillStyle {
-    /// What Settings calls this style.
-    var name: String { get }
-    /// Space between the top of the screen and the Pill.
-    func topGap(on screen: ScreenInfo) -> CGFloat
-    /// The biggest the Pill gets for this Remembrance, so the window can fit every phase.
-    func largestSize(for remembrance: Remembrance, on screen: ScreenInfo) -> CGSize
-    func pill(for remembrance: Remembrance, on screen: ScreenInfo,
-              phase: PillPhase, clock: PillClock) -> AnyView
-}
-
-extension PillStyle {
-    func topGap(on screen: ScreenInfo) -> CGFloat { 0 }
-}
 
 /// A black shape hanging from the top edge, square on top and rounded below.
 struct TopPill<Outline: Shape>: View {
@@ -53,10 +40,7 @@ struct TopPill<Outline: Shape>: View {
         outline
             .fill(.black)
             .overlay(alignment: .top) {
-                content
-                    .opacity(isOpen ? 1 : 0)
-                    .animation(isOpen ? .easeOut(duration: 0.3).delay(0.2) : .easeOut(duration: 0.18),
-                               value: isOpen)
+                content.modifier(Reveal(shown: isOpen))
             }
             .clipShape(outline)
             .frame(width: shape.width, height: shape.height)
@@ -66,27 +50,14 @@ struct TopPill<Outline: Shape>: View {
     }
 }
 
-extension TopPill where Outline == UnevenRoundedRectangle {
-    init(shape: PillShape, isOpen: Bool, content: AnyView) {
-        self.init(shape: shape,
-                  outline: UnevenRoundedRectangle(bottomLeadingRadius: shape.bottomRadius,
-                                                  bottomTrailingRadius: shape.bottomRadius),
-                  isOpen: isOpen, content: content)
-    }
-}
-
-extension PillShape {
-    /// The Pill before it grows: the notch itself, or nothing on a Mac without one.
-    static func closedAtTop(on screen: ScreenInfo) -> PillShape {
-        screen.hasNotch
-            ? PillShape(width: screen.notchWidth, height: screen.notchHeight, bottomRadius: 12)
-            : PillShape(width: 120, height: 18, bottomRadius: 12, opacity: 0)
-    }
-}
-
 @MainActor
 func fittingHeight(of view: some View, width: CGFloat) -> CGFloat {
     ceil(NSHostingView(rootView: view.frame(width: width)).fittingSize.height)
+}
+
+@MainActor
+func fittingWidth(of view: some View) -> CGFloat {
+    ceil(NSHostingView(rootView: view.fixedSize()).fittingSize.width)
 }
 
 extension Remembrance {
@@ -109,12 +80,17 @@ extension Text {
 }
 
 extension PillStyleChoice {
-    @MainActor func style(in language: Language = .english) -> PillStyle {
+    func style(in language: Language) -> SizedStyle {
+        var style = self.style
+        style.language = language
+        return style
+    }
+
+    var style: SizedStyle {
         switch self {
-        case .island: IslandStyle(language: language)
-        case .wings: WingsStyle(language: language)
-        case .dropCard: DropCardStyle(language: language)
-        case .peek: PeekStyle(language: language)
+        case .quiet: SizedStyle(size: .quiet)
+        case .oneLine: SizedStyle(size: .oneLine)
+        case .full: SizedStyle(size: .full)
         }
     }
 }

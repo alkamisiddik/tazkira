@@ -6,16 +6,18 @@ public struct SchedulerState: Codable, Equatable, Sendable {
     public var switchedOff: Set<String>
     public var hasLaunchedBefore: Bool
     public var pillStyle: PillStyleChoice
+    public var said: SaidCount
     public var language: Language
 
     public init(intervalMinutes: Int = 15, pauseEnd: Date? = nil, switchedOff: Set<String> = [],
-                hasLaunchedBefore: Bool = false, pillStyle: PillStyleChoice = .island,
+                hasLaunchedBefore: Bool = false, pillStyle: PillStyleChoice = .full, said: SaidCount = SaidCount(),
                 language: Language = .english) {
         self.intervalMinutes = intervalMinutes
         self.pauseEnd = pauseEnd
         self.switchedOff = switchedOff
         self.hasLaunchedBefore = hasLaunchedBefore
         self.pillStyle = pillStyle
+        self.said = said
         self.language = language
     }
 
@@ -29,16 +31,27 @@ public struct SchedulerState: Codable, Equatable, Sendable {
         hasLaunchedBefore = try container.decodeIfPresent(Bool.self, forKey: .hasLaunchedBefore) ?? true
         // A style this version doesn't know must not throw away the rest of the settings.
         pillStyle = (try? container.decodeIfPresent(String.self, forKey: .pillStyle))
-            .flatMap { $0 }.flatMap(PillStyleChoice.init(rawValue:)) ?? .island
+            .flatMap { $0 }.flatMap(PillStyleChoice.init(saved:)) ?? .full
+        said = (try? container.decodeIfPresent(SaidCount.self, forKey: .said)) ?? SaidCount()
         // Same for a language this version doesn't know.
         language = (try? container.decodeIfPresent(String.self, forKey: .language))
             .flatMap { $0 }.flatMap(Language.init(rawValue:)) ?? .english
     }
 }
 
-/// Which Pill Style the user picked. Settings lists the cases in this order.
+/// Which Pill size the user picked. Settings lists the cases in this order.
 public enum PillStyleChoice: String, Codable, CaseIterable, Sendable {
-    case island, wings, dropCard, peek
+    case quiet, oneLine, full
+
+    /// Also reads the four styles from before v1.2, so nobody loses their pick.
+    init?(saved: String) {
+        switch saved {
+        case "island", "dropCard": self = .full
+        case "wings": self = .oneLine
+        case "peek": self = .quiet
+        default: self.init(rawValue: saved)
+        }
+    }
 }
 
 /// The language the Pill shows how the Arabic sounds and what it means in. Settings lists the cases in this order.

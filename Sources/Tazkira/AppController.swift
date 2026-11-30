@@ -9,6 +9,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
     private var ticker: Timer?
     private var systemEvents: SystemEvents?
+    private var fakeNotch: FakeNotch?
+    private var demo: Timer?
+    private var demoStep = 0
     private let presetIntervals = [5, 10, 15, 30]
     private lazy var settings = SettingsWindow(
         scheduler: scheduler,
@@ -34,6 +37,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item.menu = menu
         statusItem = item
 
+        pill.onSaid = { [unowned self] in
+            let count = scheduler.markSaid(at: Date())
+            StateStore.save(scheduler.state)
+            return count
+        }
         scheduler.start(at: Date())
         if let welcome = scheduler.firstLaunchReminder(at: Date()) {
             pill.show(welcome)
@@ -46,11 +54,38 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         // For checking the Pill by hand: open Tazkira.app --args -remindOnLaunch YES
         if UserDefaults.standard.bool(forKey: "remindOnLaunch") { remindMeNow() }
+        fakeNotch = FakeNotch()
+        // For trying the three sizes: open Tazkira.app --args -notchDemo YES
+        if UserDefaults.standard.bool(forKey: "notchDemo") { startDemo() }
+    }
+
+    /// Cycles Quiet, One line and Full with the next Remembrance every 12 seconds. Changes nothing saved.
+    private func startDemo() {
+        showDemoStep()
+        demo = Timer.scheduledTimer(withTimeInterval: 12, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.showDemoStep() }
+        }
+    }
+
+    private func showDemoStep() {
+        let sizes: [PillStyleChoice] = [.quiet, .oneLine, .full]
+        pill.setStyle(sizes[demoStep % sizes.count])
+        pill.show(BuiltInList.all[demoStep % BuiltInList.all.count])
+        demoStep += 1
     }
 
     // Rebuilt each time it opens so it always shows the current state.
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
+        // Only ever encouraging: nothing shows until something has been said today.
+        let said = scheduler.saidToday(at: Date())
+        if said > 0 {
+            let count = NSMenuItem(title: "Said \(said) today", action: nil, keyEquivalent: "")
+            count.image = NSImage(systemSymbolName: "checkmark.circle", accessibilityDescription: nil)
+            count.isEnabled = false
+            menu.addItem(count)
+            menu.addItem(.separator())
+        }
         menu.addItem(action("Remind me now", #selector(remindMeNow)))
         menu.addItem(.separator())
         menu.addItem(intervalMenu())

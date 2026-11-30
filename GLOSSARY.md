@@ -41,8 +41,12 @@ Which language the Pill shows a Remembrance's Transliteration and meaning in: En
 _Avoid_: Locale, Transliteration Choice
 
 **Pill Style**:
-One visual design of the Pill: Island, Wings, Drop Card or Peek.
-_Avoid_: Theme, skin, layout
+How big the Pill is when it appears: Quiet (just a moon), One line (one line of text) or Full (the whole Remembrance). Quiet and One line open into the whole Remembrance under the mouse.
+_Avoid_: Theme, skin, layout, size (on its own)
+
+**Said Today**:
+How many Reminders the user has marked as recited since midnight, by tapping the Pill. It only ever encourages; nothing is lost when a day has none.
+_Avoid_: Streak, score, tally
 
 **Pill Clock**:
 The 8 seconds a Reminder stays on screen, which stop while the mouse is over the Pill and carry on when it leaves.
