@@ -93,13 +93,24 @@ extension Remembrance {
     var kindAndSource: String { "\(kind.rawValue) · \(source)" }
 }
 
-extension PillStyleChoice {
-    @MainActor var style: PillStyle {
+extension TransliterationChoice {
+    /// What Settings calls this choice.
+    var name: String {
         switch self {
-        case .island: IslandStyle()
-        case .wings: WingsStyle()
-        case .dropCard: DropCardStyle()
-        case .peek: PeekStyle()
+        case .english: "English letters"
+        case .bangla: "Bangla letters"
+        case .both: "Both"
+        }
+    }
+}
+
+extension PillStyleChoice {
+    @MainActor func style(showing lines: TransliterationChoice = .both) -> PillStyle {
+        switch self {
+        case .island: IslandStyle(lines: lines)
+        case .wings: WingsStyle(lines: lines)
+        case .dropCard: DropCardStyle(lines: lines)
+        case .peek: PeekStyle(lines: lines)
         }
     }
 }

@@ -87,6 +87,8 @@ public final class Scheduler {
 
     public func setPillStyle(_ style: PillStyleChoice) { state.pillStyle = style }
 
+    public func setTransliteration(_ choice: TransliterationChoice) { state.transliteration = choice }
+
     public func isOn(_ id: String) -> Bool { !state.switchedOff.contains(id) }
 
     public func setOn(_ id: String, _ on: Bool) throws {

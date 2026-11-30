@@ -36,6 +36,10 @@ _Avoid_: Notification, alert, popup
 The small black shape at the top centre of the screen where a Reminder appears, on every Mac whether or not it has a notch.
 _Avoid_: Dynamic Island, notch, banner
 
+**Transliteration Choice**:
+Which letters the Pill shows the sound of the Arabic in: English letters, Bangla letters, or Both. The user picks it in Settings; it never changes the Arabic or the meaning.
+_Avoid_: Language, locale, translation
+
 **Pill Style**:
 One visual design of the Pill: Island, Wings, Drop Card or Peek.
 _Avoid_: Theme, skin, layout

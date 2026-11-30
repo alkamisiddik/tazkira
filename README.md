@@ -22,6 +22,7 @@ Every few minutes a small black Pill grows from the top of your screen and shows
 - **Only while you're at the Mac.** The countdown stops while the Mac sleeps or the screen is locked, so you never come back to a pile of missed reminders.
 - **Fifteen authentic Remembrances.** Nine zikr, five duas and one durood, each with its hadith or Quran reference. They come in a shuffled round, so none repeats until you've seen them all.
 - **Choose what you see.** Switch any Remembrance on or off in Settings.
+- **English letters, Bangla letters, or both.** Pick in Settings which letters carry the sound of the Arabic.
 - **Pause when you need quiet.** Pause for an hour or until 6 am tomorrow, or show one now from the menu.
 - **Opens at login** and remembers your settings.
 

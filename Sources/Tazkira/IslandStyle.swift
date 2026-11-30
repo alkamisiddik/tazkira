@@ -4,6 +4,7 @@ import TazkiraCore
 /// Grows out of the notch into a card sized to the text.
 struct IslandStyle: PillStyle {
     let name = "Island"
+    var lines = TransliterationChoice.both
     private let width: CGFloat = 480
 
     func largestSize(for remembrance: Remembrance, on screen: ScreenInfo) -> CGSize {
@@ -30,10 +31,14 @@ struct IslandStyle: PillStyle {
             VStack(spacing: 8) {
                 Text(remembrance.arabic).font(ArabicFont.font(size: 30)).lineSpacing(12)
                     .environment(\.layoutDirection, .rightToLeft)
-                Text(remembrance.transliteration).font(.system(size: 14, weight: .medium)).italic()
-                    .foregroundStyle(.white.opacity(0.9))
-                Text(remembrance.banglaTransliteration).font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.9))
+                if lines.showsEnglish {
+                    Text(remembrance.transliteration).font(.system(size: 14, weight: .medium)).italic()
+                        .foregroundStyle(.white.opacity(0.9))
+                }
+                if lines.showsBangla {
+                    Text(remembrance.banglaTransliteration).font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.9))
+                }
                 Text(remembrance.meaning).font(.system(size: 13)).lineSpacing(3)
                     .foregroundStyle(.white.opacity(0.72))
             }

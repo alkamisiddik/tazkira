@@ -14,8 +14,13 @@ final class PillPresenter {
     /// Room around the Pill for its shadow.
     private let margin: CGFloat = 40
 
-    init(choice: PillStyleChoice = .island) {
-        let style = choice.style
+    private var choice: PillStyleChoice
+    private var lines: TransliterationChoice
+
+    init(choice: PillStyleChoice = .island, showing lines: TransliterationChoice = .both) {
+        self.choice = choice
+        self.lines = lines
+        let style = choice.style(showing: lines)
         self.style = style
         model = PillModel(style: style)
         panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
@@ -35,7 +40,18 @@ final class PillPresenter {
 
     /// Closes any open Pill at once so the next one starts clean in the new style.
     func setStyle(_ choice: PillStyleChoice) {
-        let newStyle = choice.style
+        self.choice = choice
+        restyle()
+    }
+
+    /// Which Transliterations the next Pill shows; the open one closes so it can't show a mix.
+    func setTransliteration(_ lines: TransliterationChoice) {
+        self.lines = lines
+        restyle()
+    }
+
+    private func restyle() {
+        let newStyle = choice.style(showing: lines)
         hideTask?.cancel()
         panel.orderOut(nil)
         clock.hide(at: .now)

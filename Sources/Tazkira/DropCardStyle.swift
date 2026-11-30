@@ -4,6 +4,7 @@ import TazkiraCore
 /// A separate card just below the menu bar, with a bar that runs down over the 8 seconds.
 struct DropCardStyle: PillStyle {
     let name = "Drop Card"
+    var lines = TransliterationChoice.both
     private let width: CGFloat = 400
 
     func topGap(on screen: ScreenInfo) -> CGFloat { 44 }
@@ -49,11 +50,16 @@ struct DropCardStyle: PillStyle {
                 Text(remembrance.arabic).font(ArabicFont.font(size: 27)).lineSpacing(10)
                     .environment(\.layoutDirection, .rightToLeft)
                     .padding(.top, 10)
-                Text(remembrance.transliteration).font(.system(size: 14, weight: .medium)).italic()
-                    .foregroundStyle(.white.opacity(0.9))
-                    .padding(.top, 4)
-                Text(remembrance.banglaTransliteration).font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.9))
+                if lines.showsEnglish {
+                    Text(remembrance.transliteration).font(.system(size: 14, weight: .medium)).italic()
+                        .foregroundStyle(.white.opacity(0.9))
+                        .padding(.top, 4)
+                }
+                if lines.showsBangla {
+                    Text(remembrance.banglaTransliteration).font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.9))
+                        .padding(.top, lines.showsEnglish ? 0 : 4)
+                }
                 Text(remembrance.meaning).font(.system(size: 13)).lineSpacing(3)
                     .foregroundStyle(.white.opacity(0.72))
                     .padding(.top, 4)

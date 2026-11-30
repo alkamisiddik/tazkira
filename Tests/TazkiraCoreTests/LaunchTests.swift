@@ -38,4 +38,17 @@ import Testing
         let saved = try JSONEncoder().encode(SchedulerState(pillStyle: .peek))
         #expect(try JSONDecoder().decode(SchedulerState.self, from: saved).pillStyle == .peek)
     }
+
+    @Test func aMissingOrUnknownTransliterationLoadsAsBothAndKeepsTheRest() throws {
+        let decode = { (json: String) in try JSONDecoder().decode(SchedulerState.self, from: Data(json.utf8)) }
+        #expect(try decode(#"{"intervalMinutes":30}"#).transliteration == .both)
+
+        let unknown = try decode(#"{"intervalMinutes":10,"pillStyle":"peek","transliteration":"urdu"}"#)
+        #expect(unknown.transliteration == .both)
+        #expect(unknown.pillStyle == .peek)
+        #expect(unknown.intervalMinutes == 10)
+
+        let saved = try JSONEncoder().encode(SchedulerState(transliteration: .bangla))
+        #expect(try JSONDecoder().decode(SchedulerState.self, from: saved).transliteration == .bangla)
+    }
 }

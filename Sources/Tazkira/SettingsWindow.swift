@@ -9,8 +9,10 @@ final class SettingsWindow {
     private let model: SettingsModel
 
     init(scheduler: Scheduler, onChange: @escaping () -> Void,
-         onPickStyle: @escaping (PillStyleChoice) -> Void) {
-        model = SettingsModel(scheduler: scheduler, onChange: onChange, onPickStyle: onPickStyle)
+         onPickStyle: @escaping (PillStyleChoice) -> Void,
+         onPickTransliteration: @escaping (TransliterationChoice) -> Void) {
+        model = SettingsModel(scheduler: scheduler, onChange: onChange,
+                              onPickStyle: onPickStyle, onPickTransliteration: onPickTransliteration)
     }
 
     func show() {
@@ -34,22 +36,27 @@ final class SettingsModel {
     private let scheduler: Scheduler
     private let onChange: () -> Void
     private let onPickStyle: (PillStyleChoice) -> Void
+    private let onPickTransliteration: (TransliterationChoice) -> Void
     private(set) var switchedOff: Set<String> = []
     private(set) var pillStyle = PillStyleChoice.island
+    private(set) var transliteration = TransliterationChoice.both
     private(set) var opensAtLogin = false
     private(set) var loginNote: String?
     var refusal: String?
 
     init(scheduler: Scheduler, onChange: @escaping () -> Void,
-         onPickStyle: @escaping (PillStyleChoice) -> Void) {
+         onPickStyle: @escaping (PillStyleChoice) -> Void,
+         onPickTransliteration: @escaping (TransliterationChoice) -> Void) {
         self.scheduler = scheduler
         self.onChange = onChange
         self.onPickStyle = onPickStyle
+        self.onPickTransliteration = onPickTransliteration
     }
 
     func refresh() {
         switchedOff = scheduler.state.switchedOff
         pillStyle = scheduler.state.pillStyle
+        transliteration = scheduler.state.transliteration
         refusal = nil
         readLoginItem()
     }
@@ -85,6 +92,19 @@ final class SettingsModel {
             })
     }
 
+    // Saved before the switch, like the Pill Style, so a quit right after keeps the choice.
+    var transliterationBinding: Binding<TransliterationChoice> {
+        Binding(
+            get: { self.transliteration },
+            set: { choice in
+                guard choice != self.transliteration else { return }
+                self.scheduler.setTransliteration(choice)
+                self.transliteration = choice
+                self.onChange()
+                self.onPickTransliteration(choice)
+            })
+    }
+
     func binding(for id: String) -> Binding<Bool> {
         Binding(
             get: { !self.switchedOff.contains(id) },
@@ -117,15 +137,24 @@ private struct SettingsView: View {
             }
             Section("Pill style") {
                 Picker("Pill style", selection: model.pillStyleBinding) {
-                    ForEach(PillStyleChoice.allCases, id: \.self) { Text($0.style.name).tag($0) }
+                    ForEach(PillStyleChoice.allCases, id: \.self) { Text($0.style().name).tag($0) }
                 }
                 .pickerStyle(.inline)
                 .labelsHidden()
             }
+            Section("Transliteration") {
+                Picker("Transliteration", selection: model.transliterationBinding) {
+                    ForEach(TransliterationChoice.allCases, id: \.self) { Text($0.name).tag($0) }
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+                Text("Which letters the Pill shows under the Arabic.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             Section("Remembrances") {
                 ForEach(BuiltInList.all) { remembrance in
                     Toggle(isOn: model.binding(for: remembrance.id)) {
-                        RemembranceRow(remembrance: remembrance)
+                        RemembranceRow(remembrance: remembrance, lines: model.transliteration)
                     }
                 }
             }
@@ -136,6 +165,7 @@ private struct SettingsView: View {
 
 private struct RemembranceRow: View {
     let remembrance: Remembrance
+    let lines: TransliterationChoice
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -143,8 +173,8 @@ private struct RemembranceRow: View {
                 .font(ArabicFont.font(size: 20))
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: .infinity, alignment: .trailing)
-            Text(remembrance.transliteration).italic()
-            Text(remembrance.banglaTransliteration)
+            if lines.showsEnglish { Text(remembrance.transliteration).italic() }
+            if lines.showsBangla { Text(remembrance.banglaTransliteration) }
             Text(remembrance.meaning)
             Text("\(remembrance.kind.rawValue) · \(remembrance.source)")
                 .font(.caption)
